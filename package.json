@@ -1,7 +1,7 @@
 {
   "name": "fairway-manager-escritorio",
   "productName": "Fairway Manager",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Fairway Manager como aplicación de escritorio, con impresión directa a la térmica.",
   "author": "Fairway Studio",
   "main": "main.js",

@@ -36,8 +36,16 @@ function crearVentana() {
   ventana.once("ready-to-show", () => ventana.show());
   ventana.loadURL(url);
 
-  // Los enlaces externos se abren en el navegador del sistema, no dentro de la caja.
   ventana.webContents.setWindowOpenHandler(({ url: destino }) => {
+    // La ventana de impresión del navegador se abre con `window.open("")`, es decir
+    // about:blank, y se rellena después. Si se bloquea, el manager cree que el navegador
+    // le ha prohibido imprimir y da error. Aquí siempre se permite: es nuestra.
+    if (!destino || destino === "about:blank") return { action: "allow" };
+
+    // Solo las direcciones web de verdad salen al navegador del sistema; cualquier otro
+    // esquema se descarta, que es por donde se cuelan los enlaces con mala idea.
+    if (!/^https?:\/\//i.test(destino)) return { action: "deny" };
+
     if (!destino.startsWith(url)) {
       void shell.openExternal(destino);
       return { action: "deny" };
