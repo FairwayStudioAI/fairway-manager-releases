@@ -1,0 +1,50 @@
+# Genera y publica el instalador de Windows de Fairway Manager.
+#
+# Vive aquí, en el repositorio público, por dos motivos: los minutos de Windows son
+# gratis e ilimitados en los repositorios públicos, y al publicar en su propio
+# repositorio no hace falta ningún token creado a mano: GitHub le da permiso al flujo.
+name: Instalador
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Instalador de Windows
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Leer la versión
+        id: version
+        shell: bash
+        run: echo "valor=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Generar y publicar el instalador
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx electron-builder --win --publish always
+
+      - name: Guardar también el instalador como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: fairway-manager-${{ steps.version.outputs.valor }}
+          path: |
+            salida/*.exe
+            salida/latest.yml
+          if-no-files-found: error
